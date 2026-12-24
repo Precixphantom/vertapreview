@@ -4,9 +4,10 @@ import { apiRequest } from '../../api/client.js';
 import { useAuth } from '../../components/auth/useAuth.js';
 import Button from '../../components/Button.jsx';
 import TextField from '../../components/TextField.jsx';
+import PasswordField from '../../components/PasswordField.jsx';
 import Loading from '../../components/Loading.jsx';
 import ErrorBox from '../../components/ErrorBox.jsx';
-import PasswordField from '../../components/PasswordField.jsx';
+import { SUPPORT_EMAIL } from '../../config.js';
 
 export default function LogIn() {
   const { token, logIn } = useAuth();
@@ -49,11 +50,11 @@ export default function LogIn() {
           required
         />
         <PasswordField
-        label="Password"
-        autoComplete="current-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
         />
 
         <ErrorBox message={error} />
@@ -65,6 +66,7 @@ export default function LogIn() {
       <p>
         New here? <Link to="/signup">Sign up</Link>
       </p>
+      <p>Forgot your password? Email {SUPPORT_EMAIL}.</p>
     </main>
   );
 }

@@ -14,7 +14,7 @@ Written 23 December 2026 from the backend code. **The values in these examples a
 ## Sign up: POST /api/auth/signup
 Send (all required, level is `JSS` or `SSS`):
 ```json
-{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS" }
+{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS", "accept_terms": true }
 ```
 Get (201):
 ```json
@@ -24,10 +24,10 @@ Get (201):
   "user": { "id": 1, "full_name": "Ada Obi", "email": "ada@example.com", "level": "SSS", "assessment_locked": false }
 }
 ```
-Errors: 400 missing field or wrong level, 409 email already used.
+Password needs at least 8 characters and `accept_terms` must be `true`. Errors: 400 bad input, 409 email already used.
 
 ## Log in: POST /api/auth/login
-Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign up, with `"message": "Login successful"`. Wrong details give 401.
+Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign up, with `"message": "Login successful"`. Wrong details give 401. After 10 failed tries in 15 minutes you get 429.
 
 ## Who am I: GET /api/auth/me (login needed)
 ```json
