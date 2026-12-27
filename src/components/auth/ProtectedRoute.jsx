@@ -1,5 +1,8 @@
 import { Navigate, Outlet } from 'react-router';
 import { useAuth } from './useAuth.js';
+import Button from '../Button.jsx';
+import ErrorBox from '../ErrorBox.jsx';
+import Loading from '../Loading.jsx';
 
 // A guard placed in front of pages that need login.
 export default function ProtectedRoute() {
@@ -9,16 +12,22 @@ export default function ProtectedRoute() {
   if (!token) return <Navigate to="/login" replace />;
 
   // We have a token and are still fetching the student.
-  if (loading) return <p>Loading. The server may take a moment to wake up.</p>;
+  if (loading) {
+    return (
+      <main className="page">
+        <Loading message="Loading. The server may take a moment to wake up." />
+      </main>
+    );
+  }
 
   // Fetching failed: let the student retry or log out.
   if (error) {
     return (
-      <div>
-        <p>{error}</p>
-        <button type="button" onClick={retry}>Try again</button>
-        <button type="button" onClick={logOut}>Log out</button>
-      </div>
+      <main className="page">
+        <ErrorBox message={error} />
+        <Button onClick={retry}>Try again</Button>
+        <Button onClick={logOut}>Log out</Button>
+      </main>
     );
   }
 

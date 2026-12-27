@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 
 // A password box with an eye button to show or hide what's typed.
-export default function PasswordField({ label, ...props }) {
+export default function PasswordField({ label, error, ...props }) {
   const id = useId(); // links the label to the box
   const [visible, setVisible] = useState(false); // hidden to begin with
 
@@ -13,6 +13,7 @@ export default function PasswordField({ label, ...props }) {
         {/* "text" shows the characters, "password" shows dots */}
         <input
           id={id}
+          aria-invalid={error ? true : undefined}
           {...props}
           type={visible ? 'text' : 'password'}
           autoCapitalize="none"
@@ -43,6 +44,7 @@ export default function PasswordField({ label, ...props }) {
           </svg>
         </button>
       </div>
+      {error && <div className="field-error" role="alert">{error}</div>}
     </div>
   );
 }

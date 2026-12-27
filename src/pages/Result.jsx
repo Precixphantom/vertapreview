@@ -1,0 +1,42 @@
+import { useNavigate } from 'react-router-dom';
+import { api } from '../api/client.js';
+import { useFetch } from '../hooks/useFetch.js';
+import { Button, Card, ErrorView, LoadingView, ProgressBar, StateView } from '../components/ui.jsx';
+import { TRACKS, trackLabel } from '../config/settings.js';
+
+export default function Result() {
+  const navigate = useNavigate();
+  const { data: r, loading, error, retry, slow } = useFetch(api.result);
+
+  if (loading) return <LoadingView slow={slow} />;
+  if (error) return <ErrorView error={error} retry={retry} />;
+  if (!r) {
+    return <StateView icon="search" title="No result yet" text="Take the assessment to see your best fit." actionLabel="Start the assessment" onAction={() => navigate('/assessment/intro')} />;
+  }
+
+  const best = trackLabel(r.track);
+  const dept = r.department ? trackLabel(r.department) : null;
+  let banner = `Your best department: ${best}.`;
+  if (r.matchesDepartment === true) banner = `Great news! This matches the department you’re in: ${dept}.`;
+  if (r.matchesDepartment === false) banner = `Interesting! Your best fit is a little different from your department, ${dept}. Many careers connect the two.`;
+
+  return (
+    <div className="result-grid">
+      <div className="stack">
+      <p className="eyebrow">Your best fit</p>
+      <h1 className="big">{best}</h1>
+      <div className="callout">{banner}</div>
+      <p className="tiny muted">Saved to your account.</p>
+      <Button onClick={() => navigate('/home')}>See courses for you</Button>
+      </div>
+      <Card className="pad stack">
+        {TRACKS.map((t) => (
+          <div key={t.key}>
+            <div className="row-between"><b>{t.label}</b><span className="muted tiny">{r.scores?.[t.key] ?? '[score]'} / 100</span></div>
+            <ProgressBar value={r.scores?.[t.key] ?? 0} />
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}

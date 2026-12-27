@@ -5,7 +5,7 @@ import { useAuth } from '../../components/auth/useAuth.js';
 import Button from '../../components/Button.jsx';
 import TextField from '../../components/TextField.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
-import Loading from '../../components/Loading.jsx';
+import AuthShell from '../../components/AuthShell.jsx';
 import ErrorBox from '../../components/ErrorBox.jsx';
 
 export default function SignUp() {
@@ -17,6 +17,7 @@ export default function SignUp() {
   const [accepted, setAccepted] = useState(false); // the Terms tick box
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [problems, setProblems] = useState({}); // messages under each box
 
   // Once logged in, go to Home.
   if (token) return <Navigate to="/home" replace />;
@@ -25,11 +26,15 @@ export default function SignUp() {
     event.preventDefault(); // stop the browser reloading the page
     setError('');
 
-    // A name made only of spaces passes "required", so check it here.
-    if (!fullName.trim()) {
-      setError('Please enter your full name.');
-      return;
-    }
+    // Check every box and show a message under each wrong one.
+    const found = {};
+    if (!fullName.trim()) found.fullName = 'Please tell us your name.';
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) found.email = 'Enter an email like you@example.com.';
+    if (password.length < 8) found.password = 'Use at least 8 characters.';
+    if (!level) found.level = 'Choose JSS or SSS.';
+    if (!accepted) found.agree = 'Please agree to the Terms and Privacy to continue.';
+    setProblems(found);
+    if (Object.keys(found).length) return; // stop until they are fixed
 
     setSending(true);
     try {
@@ -51,69 +56,47 @@ export default function SignUp() {
   }
 
   return (
-    <main className="page">
-      <h1>Sign up</h1>
+    <AuthShell heading="Welcome to Verta" text="Your best track, your courses, your future." barTitle="Create your account">
+      <h1 className="title">Create your account</h1>
+      <ErrorBox message={error} />
 
-      <form onSubmit={handleSubmit}>
-        <TextField
-          label="Full name"
-          autoComplete="name"
-          maxLength={150}
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          required
-        />
-        <TextField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          maxLength={150}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <PasswordField
-          label="Password (at least 8 characters)"
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={72}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+      {/* noValidate: we show our own messages instead of the browser's */}
+      <form onSubmit={handleSubmit} noValidate>
+        <TextField label="Full name" autoComplete="name" maxLength={150} placeholder="Your full name"
+          value={fullName} onChange={(e) => setFullName(e.target.value)} error={problems.fullName} />
+        <TextField label="Email" type="email" autoComplete="email" maxLength={150} placeholder="you@example.com"
+          value={email} onChange={(e) => setEmail(e.target.value)} error={problems.email} />
+        <PasswordField label="Password" autoComplete="new-password" maxLength={72} placeholder="Choose a password"
+          value={password} onChange={(e) => setPassword(e.target.value)} error={problems.password} />
 
-        <div className="field">
-          <label htmlFor="level">Class</label>
-          <select id="level" value={level} onChange={(e) => setLevel(e.target.value)} required>
-            <option value="" disabled>Choose your class</option>
-            <option value="JSS">Junior secondary (JSS)</option>
-            <option value="SSS">Senior secondary (SSS)</option>
-          </select>
-        </div>
+        <fieldset className="choice">
+          <legend>Your level</legend>
+          <div className="choice-row">
+            {[['JSS', 'Junior secondary'], ['SSS', 'Senior secondary']].map(([value, sub]) => (
+              <label key={value} className={level === value ? 'choice-card on' : 'choice-card'}>
+                <input type="radio" name="level" value={value} checked={level === value}
+                  onChange={(e) => setLevel(e.target.value)} />
+                <b>{value}</b><small>{sub}</small>
+              </label>
+            ))}
+          </div>
+          {problems.level && <div className="field-error" role="alert">{problems.level}</div>}
+        </fieldset>
 
         <label className="check">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-            required
-          />
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
           {/* Opens in a new tab, so what was typed is not lost */}
-          <span>
-            I agree to the <Link to="/terms" target="_blank">Terms</Link> and{' '}
-            <Link to="/privacy" target="_blank">Privacy Policy</Link>.
-          </span>
+          <span>I agree to the <Link to="/terms" target="_blank">Terms</Link> and{' '}
+            <Link to="/privacy" target="_blank">Privacy</Link>.</span>
         </label>
+        {problems.agree && <div className="field-error" role="alert">{problems.agree}</div>}
 
-        <ErrorBox message={error} />
-        {sending && <Loading message="Creating your account. This can take a moment." />}
-
-        <Button type="submit" disabled={sending}>Sign up</Button>
+        <Button type="submit" disabled={sending}>
+          {sending ? <><span className="ring" />Creating your account…</> : 'Create account'}
+        </Button>
       </form>
 
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
-    </main>
+      <p className="center">Already a student here? <Link to="/login">Log in</Link></p>
+    </AuthShell>
   );
 }

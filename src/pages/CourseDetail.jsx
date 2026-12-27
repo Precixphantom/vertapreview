@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { api } from '../api/client.js';
+import { useFetch } from '../hooks/useFetch.js';
+import { BackBar, Card, ErrorView, LoadingView } from '../components/ui.jsx';
+import { trackLabel } from '../config/settings.js';
+
+const FILTERS = ['All', 'Federal', 'State', 'Private'];
+const na = (v) => v ?? 'Not available yet';
+
+export default function CourseDetail() {
+  const { id } = useParams();
+  const { data: c, loading, error, retry, slow } = useFetch(() => api.course(id), [id]);
+  const [filter, setFilter] = useState('All');
+
+  if (loading) return <LoadingView slow={slow} />;
+  if (error) return <ErrorView error={error} retry={retry} />;
+
+  const unis = c.universities.filter((u) => filter === 'All' || u.type === filter);
+
+  return (
+    <div className="detail">
+      <div className="stack">
+      <BackBar title="Course" />
+      <h1 className="title">{c.name}</h1>
+      <div className="eyebrow">{trackLabel(c.track)}</div>
+      <p className="muted">{na(c.description)}</p>
+      <Card className="pad details">
+        <div>JAMB subjects: {na(c.jambSubjects)}</div>
+        <div>O Level: {na(c.oLevel)}</div>
+      </Card>
+      </div>
+      <div className="stack">
+      <h2>Where you can study it</h2>
+      <div className="pills">
+        {FILTERS.map((f) => <button key={f} className={`pill${filter === f ? ' on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
+      </div>
+      <div className="grid">
+        {unis.map((u, i) => (
+          <Card key={u.name} className="pad" style={{ '--i': i }}>
+            <b>{u.name}</b>
+            <div className="tiny muted">{u.state} · {u.type}</div>
+            {u.verified
+              ? <div className="tiny ok">Verified · {u.score ?? '[score]'} / 100 · {u.session}</div>
+              : <div className="tiny muted">Not verified yet</div>}
+          </Card>
+        ))}
+        {!unis.length && <p className="muted">No universities in this filter yet.</p>}
+      </div>
+      </div>
+    </div>
+  );
+}

@@ -5,7 +5,7 @@ import { useAuth } from '../../components/auth/useAuth.js';
 import Button from '../../components/Button.jsx';
 import TextField from '../../components/TextField.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
-import Loading from '../../components/Loading.jsx';
+import AuthShell from '../../components/AuthShell.jsx';
 import ErrorBox from '../../components/ErrorBox.jsx';
 import { SUPPORT_EMAIL } from '../../config.js';
 
@@ -31,42 +31,31 @@ export default function LogIn() {
       });
       logIn(data.token); // saves the token, which triggers the move to Home
     } catch (err) {
-      setError(err.message);
+      // Design wording for no internet and wrong details; other messages come from the backend
+      if (err.status === 0) setError('You seem to be offline. Check your connection and try again.');
+      else if (err.status === 401) setError('Hmm, that didn’t work. Check your email and password and try again.');
+      else setError(err.message);
       setSending(false); // let the student try again
     }
   }
 
   return (
-    <main className="page">
-      <h1>Log in</h1>
+    <AuthShell heading="Welcome back" text="Pick up where you left off." barTitle="Welcome back">
+      <h1 className="title">Log in</h1>
+      <ErrorBox message={error} />
 
       <form onSubmit={handleSubmit}>
-        <TextField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <PasswordField
-          label="Password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        <ErrorBox message={error} />
-        {sending && <Loading message="Logging you in. This can take a moment." />}
-
-        <Button type="submit" disabled={sending}>Log in</Button>
+        <TextField label="Email" type="email" autoComplete="email" value={email}
+          onChange={(e) => setEmail(e.target.value)} required />
+        <PasswordField label="Password" autoComplete="current-password" value={password}
+          onChange={(e) => setPassword(e.target.value)} required />
+        <Button type="submit" disabled={sending}>
+          {sending ? <><span className="ring" />Logging you in…</> : 'Log in'}
+        </Button>
       </form>
 
-      <p>
-        New here? <Link to="/signup">Sign up</Link>
-      </p>
-      <p>Forgot your password? Email {SUPPORT_EMAIL}.</p>
-    </main>
+      <p className="center">New to Verta? <Link to="/signup">Create an account</Link></p>
+      <p className="center">Forgot your password? Email {SUPPORT_EMAIL}.</p>
+    </AuthShell>
   );
 }
