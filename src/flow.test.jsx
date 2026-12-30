@@ -1,44 +1,77 @@
-// Walks through the main journey with the fake backend:
-// sign up -> intro -> assessment -> result -> home.
-import { render, screen } from '@testing-library/react';
+// Walks through the main journeys with a pretend backend:
+// sign up -> before you start -> questions -> result -> home.
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import App from './App.jsx';
+import { startFakeBackend } from './test/fakeBackend.js';
 
-test('student can sign up, take the assessment and see courses', async () => {
-  const user = userEvent.setup();
+let user;
+let backend;
+beforeEach(() => { sessionStorage.clear(); user = userEvent.setup(); backend = startFakeBackend(); });
+afterEach(cleanup);
+
+async function signUp(level) {
   render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={['/signup']}>
       <AuthProvider><App /></AuthProvider>
     </MemoryRouter>
   );
-
-  await user.click(screen.getAllByRole('link', { name: 'Sign up' })[0]);
   await user.type(screen.getByLabelText('Full name'), 'Ada Okafor');
   await user.type(screen.getByLabelText('Email'), 'ada@example.com');
   await user.type(screen.getByLabelText('Password'), 'password123');
-  await user.click(screen.getByLabelText(/JSS/));
+  await user.click(screen.getByLabelText(new RegExp(level)));
   await user.click(screen.getByLabelText(/I agree/));
   await user.click(screen.getByRole('button', { name: 'Create account' }));
+  await screen.findByRole('button', { name: 'Start' });
+}
 
-  expect(await screen.findByText('Let’s find your best fit', {}, { timeout: 4000 })).toBeTruthy();
-  await user.click(screen.getByRole('button', { name: 'Start' }));
-
-  for (let i = 0; i < 10; i++) {
-    await screen.findByText(/Question \d+ of 10/, {}, { timeout: 4000 });
-    const choices = screen.queryAllByRole('radio');
-    // multiple-choice question: pick A. Rating question: 5 for science-type, 2 for the rest.
-    if (choices.length) await user.click(choices[0]);
-    else await user.click(screen.getByLabelText(i % 3 === 0 ? 'Rating 5' : 'Rating 2'));
-    await user.click(screen.getByRole('button', { name: i === 9 ? 'Submit' : 'Next' }));
-    const cont = screen.queryByRole('button', { name: 'Continue' });
-    if (cont) await user.click(cont);
+async function answerAll(total) {
+  for (let i = 1; i <= total; i++) {
+    await screen.findAllByText(new RegExp(`Question ${i} of ${total}`));
+    await user.click(screen.getByLabelText('Rating 4'));
+    await user.click(screen.getByRole('button', { name: i === total ? 'Submit' : 'Next' }));
   }
+}
 
-  expect(await screen.findByText('Your best fit', {}, { timeout: 4000 })).toBeTruthy();
+test('junior gets a department suggestion', async () => {
+  await signUp('JSS');
+  expect(screen.getByText('6 short questions')).toBeTruthy();
+  expect(screen.queryByText(/Which department/)).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  await answerAll(6);
+  await screen.findByText('Your best fit');
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Science');
   await user.click(screen.getByRole('button', { name: 'See courses for you' }));
-  expect(await screen.findByText('Hi, Ada', {}, { timeout: 4000 })).toBeTruthy();
-  expect(await screen.findByText('Medicine and Surgery', {}, { timeout: 4000 })).toBeTruthy();
-}, 30000);
+  expect(await screen.findByText('Medicine & Surgery')).toBeTruthy();
+});
+
+test('senior in a ready department sees the top 3 groups, then Explore more', async () => {
+  await signUp('SSS');
+  expect(screen.getByRole('button', { name: 'Start' }).disabled).toBe(true); // must pick a department first
+  await user.click(screen.getByRole('button', { name: 'Arts' }));
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  await answerAll(4);
+  await screen.findByText('Areas to explore');
+
+  // The department was saved before the questions were asked for.
+  const paths = backend.calls.map((c) => c.path);
+  expect(paths.indexOf('/aptitude/department')).toBeLessThan(paths.indexOf('/aptitude/items'));
+
+  const more = screen.getByRole('region', { name: 'Explore more' });
+  expect(within(more).getByText('History')).toBeTruthy();
+  expect(within(more).queryByText('Media')).toBeNull();
+  expect(screen.queryByText(/best fit/i)).toBeNull(); // seniors are not given a department
+
+  await user.click(screen.getByRole('button', { name: 'See all Arts courses' }));
+  expect((await screen.findByRole('tab', { name: 'Arts' })).getAttribute('aria-selected')).toBe('true');
+});
+
+test('senior in a department that is not ready keeps the old test and result', async () => {
+  await signUp('SSS');
+  await user.click(screen.getByRole('button', { name: 'Science' }));
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  await answerAll(6);
+  expect(await screen.findByText(/This matches the department you’re in: Science/)).toBeTruthy();
+});

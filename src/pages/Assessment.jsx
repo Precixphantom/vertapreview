@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { Banner, Button, Card, ErrorView, LoadingView, Logo, ProgressBar, Spinner } from '../components/ui.jsx';
@@ -24,9 +24,11 @@ export default function Assessment() {
     const first = flat.findIndex((q) => !answers[q.id]);
     setIdx(first === -1 ? flat.length - 1 : first);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flat.length]);
+  }, [flat]);
 
   if (loading) return <main className="page"><LoadingView slow={slow} /></main>;
+  // A senior with no department yet has to pick one first.
+  if (error?.code === 'DEPARTMENT_NEEDED') return <Navigate to="/assessment/intro" replace />;
   if (error) return <main className="page"><ErrorView error={error} retry={retry} /></main>;
 
   const total = flat.length;
@@ -45,12 +47,16 @@ export default function Assessment() {
     try {
       const res = await api.submit({
         answers: flat.map((x) => (x.options ? { questionId: x.id, optionId: answers[x.id] } : { questionId: x.id, rating: answers[x.id] })),
-        department: sessionStorage.getItem('verta_dept') || null,
       });
       sessionStorage.removeItem('verta_answers');
       if (res.status === 'close_call') navigate('/assessment/close-call', { state: { options: res.options }, replace: true });
       else navigate('/result', { replace: true });
     } catch (e) {
+      if (e.status === 403) { // already finished, maybe on another phone or tab
+        navigate('/result', { replace: true });
+        return;
+      }
+      if (e.status === 400) retry(); // the questions changed since this page opened, so load them again
       setSubmitError(e);
       setSubmitting(false);
     }
@@ -70,7 +76,7 @@ export default function Assessment() {
       <main className="page">
         <div className="state">
           <div className="state-icon"><Spinner size={40} /></div>
-          <h1>Finding your best fit…</h1>
+          <h1>Getting your result ready…</h1>
           <p className="muted">This only takes a moment. Your answers are safe.</p>
           <ProgressBar value={55} />
         </div>
@@ -102,7 +108,13 @@ export default function Assessment() {
       </div>
       <div className="tiny">{q.sectionName}</div>
       <ProgressBar value={Math.round(((idx + 1) / total) * 100)} />
-      {submitError && <Banner>We couldn’t send your answers. They’re all still here. Please try again.</Banner>}
+      {submitError && (
+        <Banner>
+          {submitError.status === 400
+            ? 'Your questions have changed since you opened this page. Please check your answers and submit again.'
+            : 'We couldn’t send your answers. They’re all still here. Please try again.'}
+        </Banner>
+      )}
       <Card key={q.id} className="statement">{q.text}</Card>
       {q.options ? (
         <div className="choices" key={q.id} role="radiogroup" aria-label={q.text}>

@@ -97,5 +97,5 @@ The backend should keep the photo size small (the frontend shrinks it to 256 by 
 
 1. "Trusted by 10,000+ students" and "4.9/5 rating" were on the old site. The spec says never invent numbers, so they are not used.
 2. "No account" and "Completely free" conflict with the spec, which needs sign up and login.
-3. The old quiz had 10 A / B / C questions and asked for the level before the quiz. The spec has 18 (JSS) or 24 (SSS) rating questions and the level is chosen at sign up. The app supports both formats.
+3. The old quiz had 10 A / B / C questions and asked for the level before the quiz. The new test has 21 (JSS) or 15 (SSS, per department) rating questions, and Science seniors keep the old 24 until their new set is complete, and the level is chosen at sign up. The app supports both formats.
 4. The hero chip "Streak: 12 days" is a decorative sample from the landing design, not a feature.

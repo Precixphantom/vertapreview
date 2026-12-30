@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { Button, Card, ErrorView, LoadingView, ProgressBar, StateView } from '../components/ui.jsx';
+import GroupResult from './GroupResult.jsx';
 import { TRACKS, trackLabel } from '../config/settings.js';
 
 export default function Result() {
@@ -11,9 +12,12 @@ export default function Result() {
   if (loading) return <LoadingView slow={slow} />;
   if (error) return <ErrorView error={error} retry={retry} />;
   if (!r) {
-    return <StateView icon="search" title="No result yet" text="Take the assessment to see your best fit." actionLabel="Start the assessment" onAction={() => navigate('/assessment/intro')} />;
+    return <StateView icon="search" title="No result yet" text="Take the assessment to see your result." actionLabel="Start the assessment" onAction={() => navigate('/assessment/intro')} />;
   }
 
+  if (r.test === 'groups') return <GroupResult result={r} />; // the new senior result
+
+  // Everything below is the department result: juniors, and seniors on the old test.
   const best = trackLabel(r.track);
   const dept = r.department ? trackLabel(r.department) : null;
   let banner = `Your best department: ${best}.`;

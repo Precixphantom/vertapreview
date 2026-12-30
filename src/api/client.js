@@ -19,13 +19,12 @@ async function request(path, { method = 'GET', body } = {}) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && token) onSessionEnded();
-  if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status);
+  if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code);
   return data;
 }
 
 const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
 const cap = (t) => t && t[0].toUpperCase() + t.slice(1);   // "science" -> "Science"
-const level = () => JSON.parse(sessionStorage.getItem('verta_user') || '{}').level;
 const session = ({ token, user }) => ({ token, user: { ...user, fullName: user.full_name } });
 const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; throw e; };
 
@@ -41,8 +40,17 @@ export const api = {
   signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
   login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
 
+  // The saved account: level, department and whether the test is already finished.
+  me: () => request('/auth/me').then(({ user }) => ({
+    level: user.level, department: low(user.department), finished: user.assessment_locked,
+  })),
+
+  // Seniors only. Saves the department, which decides which questions come next.
+  setDepartment: (department) => request('/aptitude/department', { method: 'POST', body: { department: cap(department) } }),
+
+  // The backend picks the questions from the account, so nothing is sent here.
   questions: async () => {
-    const data = await request(`/aptitude/items?level=${level()}`);
+    const data = await request('/aptitude/items');
     // Mix the tracks (one from each in turn) so students cannot see which is which.
     const groups = data.sections.map((s) => s.items);
     const questions = [];
@@ -51,14 +59,20 @@ export const api = {
     }
     return { sections: [{ name: 'What you enjoy', questions }] };
   },
-  submit: ({ answers, department }) => rate({
-    level: level(),
+  submit: ({ answers }) => rate({
     ratings: answers.map((a) => ({ item_id: a.questionId, rating: a.rating })),
-    department: cap(department) || null,
   }),
   choose: (track) => rate({ ...JSON.parse(sessionStorage.getItem('verta_pending')), chosen_track: cap(track) }),
 
-  result: () => request('/aptitude/result').then((r) => ({
+  // Two kinds of result. "groups" is the new senior test: course groups already in order.
+  // "tracks" is for juniors, and for seniors whose department is not ready yet.
+  result: () => request('/aptitude/result').then((r) => (r.test === 'groups' ? {
+    test: 'groups',
+    track: low(r.department), // Home opens on this tab
+    department: low(r.department),
+    groups: r.groups.map((g) => ({ ...g, score: Math.round(g.score) })),
+  } : {
+    test: 'tracks',
     track: low(r.recommended_track),
     scores: Object.fromEntries(Object.entries(r.scores).map(([k, v]) => [low(k), Math.round(v)])),
     department: low(r.department),

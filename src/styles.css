@@ -326,3 +326,23 @@ body, .card, .btn-ghost, .lp-nav { transition: background-color .3s ease, color 
 
 /* Show password button */
 .linklike { background: none; border: 0; padding: 8px 0 0; color: var(--muted); font: 600 12px inherit; cursor: pointer; }
+
+/* ---------- Senior result: course groups ---------- */
+.card legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-weight: 600; } .card legend + * { clear: both; } /* float keeps the question inside the card, not on its border */
+.dept-note { margin-top: 12px; }
+.group-result { width: 100%; max-width: 640px; margin: 0 auto; }
+.group { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); }
+.group summary { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 56px; cursor: pointer; list-style: none; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary::after { content: ''; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); flex: none; } /* the arrow */
+.group[open] summary::after { transform: rotate(-135deg); }
+.group-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.group-text small { font-size: 12px; }
+.group-large summary { padding: 20px 18px; }
+.group-large .group-name { font-size: 20px; line-height: 1.2; }
+.group-rank { width: 44px; height: 44px; border-radius: 50%; background: var(--grad); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex: none; }
+.group-score { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .group-score .bar { flex: 1; } .group-score small { white-space: nowrap; }
+.group-courses { list-style: none; border-top: 2px solid var(--divider); padding: 4px 18px; }
+.group-courses li + li { border-top: 1px solid var(--divider); }
+.group-courses a { display: flex; align-items: center; min-height: 44px; color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.group-courses a:hover { color: var(--accent-text); text-decoration: underline; }

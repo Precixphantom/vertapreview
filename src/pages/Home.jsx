@@ -41,7 +41,7 @@ export default function Home() {
         <h1 className="title">Hi, {name}</h1>
         <Card className="pad stack">
           <h2>Ready to find your best fit?</h2>
-          <p className="muted">Rate what you enjoy. Verta will show your best track and the courses that fit you.</p>
+          <p className="muted">Rate what you enjoy. Verta will show you what fits you and the courses to explore.</p>
           <Button onClick={() => navigate('/assessment/intro')}>Start the assessment</Button>
         </Card>
       </div>

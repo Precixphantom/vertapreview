@@ -45,7 +45,7 @@ export default function SignUp() {
   };
 
   return (
-    <AuthShell heading="Welcome to Verta" text="Your best track, your courses, your future.">
+    <AuthShell heading="Welcome to Verta" text="Your interests, your courses, your future.">
       <div className="mobile-only"><BackBar title="Create your account" to="/" /></div>
       <h1 className="title desk-only">Create your account</h1>
       <form className="stack" onSubmit={submit} noValidate>
