@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
-import { trackLabel } from '../config/settings.js';
+import { SALARY_SOURCE, trackLabel } from '../config/settings.js';
 import { universitySite } from '../config/universitySites.js';
+import { otherName, shortDate } from '../utils/courses.js';
 
 const FILTERS = ['All', 'Federal', 'State', 'Private'];
 const na = (v) => v ?? 'Not available yet';
@@ -43,6 +44,13 @@ export default function CourseDetail() {
         <div>JAMB subjects: {na(c.jambSubjects)}</div>
         <div>O Level: {na(c.oLevel)}</div>
       </Card>
+      {c.salary && ( // courses without a figure show nothing here
+        <Card className="pad">
+          <div className="tiny muted">Estimated salary</div>
+          <b className="salary">{c.salary}</b>
+          <div className="tiny muted">A rough estimate. Real pay depends on the job, the place and experience.{SALARY_SOURCE && ` Source: ${SALARY_SOURCE}.`}</div>
+        </Card>
+      )}
       </div>
       <div className="stack">
       <h2>Where you can study it</h2>
@@ -54,8 +62,14 @@ export default function CourseDetail() {
           <Card key={u.name} className="pad" style={{ '--i': i }}>
             <UniversityName name={u.name} />
             <div className="tiny muted">{u.state} · {u.type}</div>
+            {otherName(u.courseName, c.name) && <div className="tiny local-name">Called <b>{u.courseName}</b> here</div>}
             {u.verified
-              ? <div className="tiny ok">Verified · {u.score} / 100 · {u.session}</div>
+              ? (
+                <>
+                  <div className="tiny ok">Verified · {u.score} / 100 · {u.session}</div>
+                  {shortDate(u.updated) && <div className="tiny muted">Last updated {shortDate(u.updated)}</div>}
+                </>
+              )
               : <div className="tiny muted">Not verified yet</div>}
           </Card>
         ))}
