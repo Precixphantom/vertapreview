@@ -40,6 +40,11 @@ export function startFakeBackend({ login = 401, tie = false } = {}) {
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];
     if (path === '/courses') return [200, { courses: COURSES }];
+    if (path === '/courses/2') return [200, COURSES[1]];
+    if (path === '/courses/2/universities') return [200, { universities: [
+      { name: 'University of Lagos (UNILAG)', state: 'Lagos', type: 'Federal' },
+      { name: 'A University We Have Not Checked', state: 'Oyo', type: 'Private' },
+    ] }];
     return [404, { error: `No fake answer for ${method} ${path}` }];
   };
 

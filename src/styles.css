@@ -346,3 +346,4 @@ body, .card, .btn-ghost, .lp-nav { transition: background-color .3s ease, color 
 .group-courses li + li { border-top: 1px solid var(--divider); }
 .group-courses a { display: flex; align-items: center; min-height: 44px; color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
 .group-courses a:hover { color: var(--accent-text); text-decoration: underline; }
+.uni-link { font-weight: 700; color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; } .uni-link:hover { color: var(--accent-text); text-decoration-color: currentColor; }

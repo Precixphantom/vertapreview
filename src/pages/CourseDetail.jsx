@@ -4,9 +4,21 @@ import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
 import { trackLabel } from '../config/settings.js';
+import { universitySite } from '../config/universitySites.js';
 
 const FILTERS = ['All', 'Federal', 'State', 'Private'];
 const na = (v) => v ?? 'Not available yet';
+
+// The name opens the university's official website in a new tab, so the student keeps their place in Verta.
+function UniversityName({ name }) {
+  const site = universitySite(name);
+  if (!site) return <b>{name}</b>;
+  return (
+    <a className="uni-link" href={site} target="_blank" rel="noopener noreferrer">
+      {name}<span aria-hidden="true"> ↗</span><span className="sr"> (opens the official website in a new tab)</span>
+    </a>
+  );
+}
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -40,7 +52,7 @@ export default function CourseDetail() {
       <div className="grid">
         {unis.map((u, i) => (
           <Card key={u.name} className="pad" style={{ '--i': i }}>
-            <b>{u.name}</b>
+            <UniversityName name={u.name} />
             <div className="tiny muted">{u.state} · {u.type}</div>
             {u.verified
               ? <div className="tiny ok">Verified · {u.score} / 100 · {u.session}</div>

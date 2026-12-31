@@ -107,3 +107,12 @@ test.each([[401, /Check your email and password/], [429, /wait 15 minutes/], [50
   await user.click(screen.getByRole('button', { name: 'Log in' }));
   expect(await screen.findByText(words)).toBeTruthy();
 });
+
+test('a university name opens its official website, and an unchecked one is not a link', async () => {
+  sessionStorage.setItem('verta_token', 'test-token');
+  render(<MemoryRouter initialEntries={['/courses/2']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  const link = await screen.findByRole('link', { name: /University of Lagos/ });
+  expect(link.getAttribute('href')).toBe('https://unilag.edu.ng/');
+  expect(link.getAttribute('target')).toBe('_blank');
+  expect(screen.getByText('A University We Have Not Checked').closest('a')).toBeNull();
+});
