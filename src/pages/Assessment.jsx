@@ -2,19 +2,38 @@ import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
-import { Banner, Button, Card, ErrorView, LoadingView, Logo, ProgressBar, Spinner } from '../components/ui.jsx';
+import { trackLabel } from '../config/settings.js';
+import CourseList from '../components/CourseList.jsx';
+import { BackBar, Banner, Button, Card, ErrorView, LoadingView, Logo, ProgressBar, Spinner } from '../components/ui.jsx';
+
+// A senior whose department does not have all its questions yet. Nothing is submitted,
+// so their one attempt is still there when the test opens.
+function NotReady({ department }) {
+  const navigate = useNavigate();
+  return (
+    <main className="page">
+      <div className="stack">
+        <BackBar title="Your test" to="/home" />
+        <h1 className="title">The {trackLabel(department)} test is almost ready</h1>
+        <p className="muted">We’re still finishing the questions for your department. Your one attempt is safe, so come back soon to take it. Until then, have a look at your courses.</p>
+        <Button variant="ghost" onClick={() => navigate('/assessment/intro')}>I picked the wrong department</Button>
+        <h2>{trackLabel(department)} courses</h2>
+        <CourseList track={department} />
+      </div>
+    </main>
+  );
+}
 
 export default function Assessment() {
   const navigate = useNavigate();
   const { data, loading, error, retry, slow } = useFetch(api.questions);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState(() => JSON.parse(sessionStorage.getItem('verta_answers') || '{}'));
-  const [interlude, setInterlude] = useState(null); // section number to announce
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
   const flat = useMemo(
-    () => (data ? data.sections.flatMap((s, si) => s.questions.map((q) => ({ ...q, section: si, sectionName: s.name }))) : []),
+    () => (data ? data.sections.flatMap((s) => s.questions) : []),
     [data]
   );
 
@@ -29,11 +48,11 @@ export default function Assessment() {
   if (loading) return <main className="page"><LoadingView slow={slow} /></main>;
   // A senior with no department yet has to pick one first.
   if (error?.code === 'DEPARTMENT_NEEDED') return <Navigate to="/assessment/intro" replace />;
+  if (error?.code === 'DEPARTMENT_NOT_READY') return <NotReady department={error.department} />;
   if (error) return <main className="page"><ErrorView error={error} retry={retry} /></main>;
 
   const total = flat.length;
   const q = flat[idx];
-  const sectionCount = data.sections.length;
 
   const rate = (r) => {
     const next = { ...answers, [q.id]: r };
@@ -48,7 +67,6 @@ export default function Assessment() {
       const res = await api.submit({
         answers: flat.map((x) => (x.options ? { questionId: x.id, optionId: answers[x.id] } : { questionId: x.id, rating: answers[x.id] })),
       });
-      sessionStorage.removeItem('verta_answers');
       if (res.status === 'close_call') navigate('/assessment/close-call', { state: { options: res.options }, replace: true });
       else navigate('/result', { replace: true });
     } catch (e) {
@@ -63,11 +81,8 @@ export default function Assessment() {
   };
 
   const next = () => {
-    if (idx < total - 1) {
-      const nq = flat[idx + 1];
-      if (nq.section !== q.section) setInterlude(nq.section);
-      setIdx(idx + 1);
-    } else submit();
+    if (idx < total - 1) setIdx(idx + 1);
+    else submit();
   };
   const back = () => (idx > 0 ? setIdx(idx - 1) : navigate('/assessment/intro'));
 
@@ -84,29 +99,14 @@ export default function Assessment() {
     );
   }
 
-  if (interlude !== null) {
-    return (
-      <main className="page narrow">
-        <p className="eyebrow">Section {interlude + 1} of {sectionCount}</p>
-        <h1 className="title">{data.sections[interlude].name}</h1>
-        <p className="muted">[One friendly line about what this part is about.]</p>
-        <ProgressBar value={Math.round((idx / total) * 100)} />
-        <p className="tiny muted">You’re on your way. Keep going!</p>
-        <div className="spacer" />
-        <Button onClick={() => setInterlude(null)}>Continue</Button>
-      </main>
-    );
-  }
-
   const isLast = idx === total - 1;
   return (
     <main className="page narrow quiz">
       <div className="row-between">
         <span className="desk-only"><Logo /></span>
-        <span className="eyebrow mobile-only">Section {q.section + 1} of {sectionCount}</span>
-        <span className="tiny muted"><span className="desk-only">Section {q.section + 1} of {sectionCount} · </span>Question {idx + 1} of {total}</span>
+        <span className="eyebrow mobile-only">What you enjoy</span>
+        <span className="tiny muted">Question {idx + 1} of {total}</span>
       </div>
-      <div className="tiny">{q.sectionName}</div>
       <ProgressBar value={Math.round(((idx + 1) / total) * 100)} />
       {submitError && (
         <Banner>

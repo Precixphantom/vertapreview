@@ -2,6 +2,7 @@
 import { ApiError } from './errors.js';
 
 const BASE = (import.meta.env.VITE_API_URL || 'https://verta-backend-96yg.onrender.com') + '/api';
+const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
 let onSessionEnded = () => {};
 export const setSessionEndedHandler = (fn) => { onSessionEnded = fn; };
 
@@ -19,11 +20,10 @@ async function request(path, { method = 'GET', body } = {}) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && token) onSessionEnded();
-  if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code);
+  if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code, low(data.department));
   return data;
 }
 
-const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
 const cap = (t) => t && t[0].toUpperCase() + t.slice(1);   // "science" -> "Science"
 const session = ({ token, user }) => ({ token, user: { ...user, fullName: user.full_name } });
 const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; throw e; };
@@ -31,12 +31,18 @@ const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; thr
 // Sends the ratings. If tracks are close, keep them so the student's choice can be sent with them.
 async function rate(body) {
   const data = await request('/aptitude/submit-ratings', { method: 'POST', body });
-  if (!data.tie) { sessionStorage.removeItem('verta_pending'); return { status: 'done' }; }
+  if (!data.tie) { // saved for good, so the answers kept on this device can go
+    ['verta_pending', 'verta_answers'].forEach((k) => sessionStorage.removeItem(k));
+    return { status: 'done' };
+  }
   sessionStorage.setItem('verta_pending', JSON.stringify(body));
   return { status: 'close_call', options: data.tied_tracks.map(low) };
 }
 
 export const api = {
+  // The free server sleeps when nobody uses it. Calling it early wakes it while the student is still reading.
+  wake: () => { fetch(BASE.replace(/\/api$/, '/')).catch(() => {}); },
+
   signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
   login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
 
@@ -65,7 +71,7 @@ export const api = {
   choose: (track) => rate({ ...JSON.parse(sessionStorage.getItem('verta_pending')), chosen_track: cap(track) }),
 
   // Two kinds of result. "groups" is the new senior test: course groups already in order.
-  // "tracks" is for juniors, and for seniors whose department is not ready yet.
+  // "tracks" is for juniors.
   result: () => request('/aptitude/result').then((r) => (r.test === 'groups' ? {
     test: 'groups',
     track: low(r.department), // Home opens on this tab

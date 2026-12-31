@@ -17,12 +17,13 @@ export default function Result() {
 
   if (r.test === 'groups') return <GroupResult result={r} />; // the new senior result
 
-  // Everything below is the department result: juniors, and seniors on the old test.
+  // Everything below is the department result for juniors. A few seniors finished
+  // before the new test existed, and they keep their old result without the comparison.
   const best = trackLabel(r.track);
   const dept = r.department ? trackLabel(r.department) : null;
   let banner = `Your best department: ${best}.`;
   if (r.matchesDepartment === true) banner = `Great news! This matches the department you’re in: ${dept}.`;
-  if (r.matchesDepartment === false) banner = `Interesting! Your best fit is a little different from your department, ${dept}. Many careers connect the two.`;
+  if (r.matchesDepartment === false) banner = `This is from an earlier version of the test. Your department is ${dept}, and every course in it is on Home.`;
 
   return (
     <div className="result-grid">
@@ -36,7 +37,7 @@ export default function Result() {
       <Card className="pad stack">
         {TRACKS.map((t) => (
           <div key={t.key}>
-            <div className="row-between"><b>{t.label}</b><span className="muted tiny">{r.scores?.[t.key] ?? '[score]'} / 100</span></div>
+            <div className="row-between"><b>{t.label}</b><span className="muted tiny">{r.scores?.[t.key] ?? 0} / 100</span></div>
             <ProgressBar value={r.scores?.[t.key] ?? 0} />
           </div>
         ))}

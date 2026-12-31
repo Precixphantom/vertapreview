@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
-import { BackBar, Card, ErrorView, LoadingView } from '../components/ui.jsx';
+import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
 import { trackLabel } from '../config/settings.js';
 
 const FILTERS = ['All', 'Federal', 'State', 'Private'];
@@ -10,10 +10,12 @@ const na = (v) => v ?? 'Not available yet';
 
 export default function CourseDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: c, loading, error, retry, slow } = useFetch(() => api.course(id), [id]);
   const [filter, setFilter] = useState('All');
 
   if (loading) return <LoadingView slow={slow} />;
+  if (error?.status === 404) return <StateView icon="search" title="We can’t find that course" text="The link may be old. Let’s get you back." actionLabel="Back to Home" onAction={() => navigate('/home')} />;
   if (error) return <ErrorView error={error} retry={retry} />;
 
   const unis = c.universities.filter((u) => filter === 'All' || u.type === filter);
@@ -41,7 +43,7 @@ export default function CourseDetail() {
             <b>{u.name}</b>
             <div className="tiny muted">{u.state} · {u.type}</div>
             {u.verified
-              ? <div className="tiny ok">Verified · {u.score ?? '[score]'} / 100 · {u.session}</div>
+              ? <div className="tiny ok">Verified · {u.score} / 100 · {u.session}</div>
               : <div className="tiny muted">Not verified yet</div>}
           </Card>
         ))}

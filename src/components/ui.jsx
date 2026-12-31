@@ -83,6 +83,11 @@ export function StateView({ icon = 'error', title, text, actionLabel, onAction, 
   );
 }
 
+// Shown under a form button when the server is slow to answer, so the page never looks frozen.
+export const WakingNote = ({ show }) => (
+  <p className="center tiny muted" role="status">{show ? 'Verta is waking up. This can take up to a minute.' : ''}</p>
+);
+
 // Shows the right friendly screen for a failed request (offline vs. other error).
 export function ErrorView({ error, retry }) {
   const offline = error?.status === 0 || !navigator.onLine;

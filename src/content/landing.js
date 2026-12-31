@@ -9,7 +9,7 @@ export const INTERESTS = [
 
 export const STEPS = [
   { title: 'Take the diagnostic', text: 'Rate activities by how much you enjoy them.' },
-  { title: 'Meet your matches', text: 'See the track that fits your interests.' },
+  { title: 'Meet your matches', text: 'Juniors see a department that fits. Seniors see the course areas they enjoy most.' },
   { title: 'Explore courses', text: 'Read about courses and where to study them.' },
 ];
 

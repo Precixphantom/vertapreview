@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BackBar, Banner, Button, Field } from '../components/ui.jsx';
+import { BackBar, Banner, Button, Field, WakingNote } from '../components/ui.jsx';
 import AuthShell from '../components/AuthShell.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSlow } from '../hooks/useSlow.js';
 import { MIN_PASSWORD_LENGTH } from '../config/settings.js';
 
 export default function SignUp() {
@@ -14,6 +15,8 @@ export default function SignUp() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const slow = useSlow(busy);
+  useEffect(() => { api.wake(); }, []);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const validate = () => {
@@ -52,7 +55,8 @@ export default function SignUp() {
         {serverError && (
           <Banner>
             {serverError.status === 409 ? <>That email already has an account. <Link to="/login">Log in instead?</Link></>
-              : serverError.status === 0 ? 'You seem to be offline. Check your connection and try again.'
+              : serverError.status === 0 ? 'We couldn’t reach Verta. Check your connection and try again.'
+              : [400, 429].includes(serverError.status) ? serverError.message // the backend says what to change
               : 'We couldn’t create your account. Please try again.'}
           </Banner>
         )}
@@ -77,6 +81,7 @@ export default function SignUp() {
         </label>
         {errors.agree && <div className="field-error" role="alert">{errors.agree}</div>}
         <Button type="submit" loading={busy} loadingText="Creating your account…">Create account</Button>
+        <WakingNote show={slow} />
         <p className="center muted tiny">Already a student here? <Link to="/login">Log in</Link></p>
       </form>
     </AuthShell>

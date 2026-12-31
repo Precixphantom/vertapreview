@@ -47,10 +47,10 @@ Send `{ "department": "Arts" }` before asking for the questions. It can be chang
 
 ## Questions: GET /api/aptitude/items (login needed)
 The level and department come from the account, so send neither. The answer has a `test` field:
-- `groups`: a senior in a ready department. One section with that department's questions.
-- `tracks`: juniors, and seniors in a department that is not ready. Three sections, as below.
+- `groups`: seniors. One section with their department's questions.
+- `tracks`: juniors. Three sections, as below.
 
-A senior with no department gets 409 with `"code": "DEPARTMENT_NEEDED"`.
+A senior with no department gets 409 with `"code": "DEPARTMENT_NEEDED"`. A senior whose department is still missing questions gets 409 with `"code": "DEPARTMENT_NOT_READY"`, and their one attempt is not used.
 ```json
 {
   "level": "SSS",
@@ -117,7 +117,6 @@ Same as the final result, without `tie`. The `groups` test has a `groups` list i
 ## Universities for a course: GET /api/courses/1/universities
 Optional filter: `?type=Federal`, `State` or `Private`.
 
-**This is the NEW shape. It is not live until the backend change is pushed.**
 ```json
 {
   "course_id": 1,
@@ -130,7 +129,7 @@ Optional filter: `?type=Federal`, `State` or `Private`.
       "localized_course_name": "Medicine & Surgery (MBBS)", "duration_years": 6,
       "aggregate_cutoff": 80.5, "cutoff_session": "2026/2027",
       "cutoff_source_url": "https://example.com",
-      "cutoff_updated_at": "2026-11-28T07:00:00.000Z", "cutoff_status": "verified"
+      "cutoff_updated_at": "2026-11-28T07:00:00.000Z", "cutoff_status": "approved"
     },
     {
       "id": 2, "name": "Sample University B", "state": "Osun", "type": "State",
@@ -142,12 +141,9 @@ Optional filter: `?type=Federal`, `State` or `Private`.
   ]
 }
 ```
-Show a cutoff only when `aggregate_cutoff` is not `null`. The word `verified` in `cutoff_status` above is an assumption, so Precious must check the real value in the database before anyone relies on it. If no university matches, you get 404, so show an empty message.
+Show a cutoff only when `cutoff_status` is `approved` and `aggregate_cutoff` is not `null`. If no university matches, you get 404, so show an empty message.
 
-## Missing: a list of all courses
-The backend has **no** `GET /api/courses` yet. The course list page can use fake data until it is added.
-
-### GET /api/courses
+## All courses: GET /api/courses
 Lists every course in alphabetical order. No login needed. Filter by `primary_track` in the frontend.
 ```json
 {

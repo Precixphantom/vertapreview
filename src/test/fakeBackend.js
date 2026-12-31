@@ -10,7 +10,7 @@ const GROUPS = ['Law and society', 'Languages', 'Media', 'History'].map((name, i
 }));
 const items = (from, n) => Array.from({ length: n }, (_, i) => ({ id: from + i, item_text: `Activity ${from + i}` }));
 
-export function startFakeBackend() {
+export function startFakeBackend({ login = 401, tie = false } = {}) {
   const account = { level: null, department: null, assessment_locked: false };
   const calls = []; // every request, so a test can check what was sent
   let result = null;
@@ -20,19 +20,22 @@ export function startFakeBackend() {
       account.level = body.level;
       return [201, { token: 'test-token', user: { id: 1, full_name: body.full_name, email: body.email, level: body.level } }];
     }
+    if (path === '/auth/login') return [login, { message: 'From the server' }];
     if (path === '/auth/me') return [200, { user: account }];
     if (path === '/aptitude/department') { account.department = body.department; return [200, { department: body.department }]; }
     if (path === '/aptitude/items') {
       if (account.level === 'SSS' && !account.department) return [409, { code: 'DEPARTMENT_NEEDED', error: 'Choose your department first' }];
-      // Arts is ready for the new test. Science is not, so it still gets the old one.
+      // Arts is ready. Science is not, so its seniors wait.
+      if (account.department === 'Science') return [409, { code: 'DEPARTMENT_NOT_READY', department: 'Science', error: 'Not ready' }];
       if (account.department === 'Arts') return [200, { test: 'groups', sections: [{ track: 'Arts', items: items(100, 4) }] }];
       return [200, { test: 'tracks', sections: ['Science', 'Commercial', 'Arts'].map((track, i) => ({ track, items: items(1 + i * 2, 2) })) }];
     }
     if (path === '/aptitude/submit-ratings') {
+      if (tie && !body.chosen_track) return [200, { tie: true, tied_tracks: ['Science', 'Arts'], scores: {} }];
       account.assessment_locked = true;
       result = account.department === 'Arts'
         ? { test: 'groups', department: 'Arts', groups: GROUPS, recommended_track: 'Arts', matches_department: true, scores: {} }
-        : { test: 'tracks', recommended_track: 'Science', scores: { Science: 80, Commercial: 30, Arts: 20 }, department: account.department, matches_department: account.department ? true : null };
+        : { test: 'tracks', recommended_track: 'Science', scores: { Science: 80, Commercial: 30, Arts: 20 }, department: null, matches_department: null };
       return [200, { tie: false, ...result }];
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];
@@ -41,7 +44,7 @@ export function startFakeBackend() {
   };
 
   globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
-    const path = url.split('/api')[1];
+    const path = url.split('/api')[1] ?? '/'; // '/' is the wake up call
     const sent = body ? JSON.parse(body) : undefined;
     calls.push({ method, path, body: sent });
     const [status, data] = answer(method, path, sent);

@@ -5,6 +5,7 @@ import Student from '../components/Student.jsx';
 import Avatar from '../components/Avatar.jsx';
 import Skyline from '../components/Skyline.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { LAUNCH_AT, LAUNCH_GATE } from '../config/launch.js';
 import { useReveal } from '../hooks/useReveal.js';
@@ -34,6 +35,7 @@ export default function Welcome() {
   const live = useLive();
   const rootRef = useRef(null);
   useReveal(rootRef);
+  useEffect(() => { api.wake(); }, []);
   const gated = LAUNCH_GATE && !live && !user;
   const start = user ? '/home' : '/signup';
 
@@ -69,7 +71,7 @@ export default function Welcome() {
             <div className="lp-copy">
               <span className="lp-chip">Free diagnostic for every student</span>
               <h1>Don’t just pick a course. <span className="plan-word">Plan it.</span></h1>
-              <p>Verta matches your interests to a track and shows you courses that fit.</p>
+              <p>Verta turns what you enjoy into areas and courses to explore.</p>
               <div className="lp-cta">
                 <Cta to={start}>Take the free diagnostic</Cta>
               </div>

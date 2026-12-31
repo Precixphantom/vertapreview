@@ -68,10 +68,42 @@ test('senior in a ready department sees the top 3 groups, then Explore more', as
   expect((await screen.findByRole('tab', { name: 'Arts' })).getAttribute('aria-selected')).toBe('true');
 });
 
-test('senior in a department that is not ready keeps the old test and result', async () => {
+test('Science senior waits, can browse Science courses, and is not marked as finished', async () => {
   await signUp('SSS');
   await user.click(screen.getByRole('button', { name: 'Science' }));
   await user.click(screen.getByRole('button', { name: 'Start' }));
+  await screen.findByText('The Science test is almost ready');
+  expect(await screen.findByText('Medicine & Surgery')).toBeTruthy();
+  expect(screen.queryByText('Law')).toBeNull();
+  expect(backend.calls.some((c) => c.path === '/aptitude/submit-ratings')).toBe(false); // attempt not used
+
+  await user.click(screen.getByRole('button', { name: 'I picked the wrong department' }));
+  await user.click(await screen.findByRole('button', { name: 'Arts' }));
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  await screen.findByText('Question 1 of 4');
+});
+
+test('leaving the close call screen keeps a junior’s answers', async () => {
+  backend = startFakeBackend({ tie: true });
+  await signUp('JSS');
+  await user.click(screen.getByRole('button', { name: 'Start' }));
   await answerAll(6);
-  expect(await screen.findByText(/This matches the department you’re in: Science/)).toBeTruthy();
+  await screen.findByText('It’s a close one!');
+  cleanup(); // the student leaves, then comes back
+  render(<MemoryRouter initialEntries={['/assessment']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await screen.findByText('Question 6 of 6');
+  await user.click(screen.getByRole('button', { name: 'Submit' }));
+  await user.click(await screen.findByRole('button', { name: /Science/ }));
+  await user.click(screen.getByRole('button', { name: 'Confirm my choice' }));
+  await screen.findByText('Your best fit');
+  expect(sessionStorage.getItem('verta_answers')).toBeNull();
+});
+
+test.each([[401, /Check your email and password/], [429, /wait 15 minutes/], [500, /on our side/]])('log in explains a %i honestly', async (login, words) => {
+  startFakeBackend({ login });
+  render(<MemoryRouter initialEntries={['/login']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+  await user.type(screen.getByLabelText('Password'), 'password123');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect(await screen.findByText(words)).toBeTruthy();
 });
