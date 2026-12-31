@@ -70,7 +70,14 @@ export default function CourseDetail() {
                   {shortDate(u.updated) && <div className="tiny muted">Last updated {shortDate(u.updated)}</div>}
                 </>
               )
-              : <div className="tiny muted">Not verified yet</div>}
+              : !u.utme && <div className="tiny muted">Not verified yet</div>}
+            {!!u.utme && (
+              <>
+                <div className="tiny ok">{u.utmeGeneral ? 'Lowest UTME this school accepts' : 'UTME cut-off'} · {u.utme} / 400 · {u.utmeSession}</div>
+                {u.postUtme != null && <div className="tiny ok">Post-UTME cut-off · {u.postUtme} · {u.utmeSession}</div>}
+                {shortDate(u.utmeUpdated) && <div className="tiny muted">Last updated {shortDate(u.utmeUpdated)}</div>}
+              </>
+            )}
           </Card>
         ))}
         {!unis.length && <p className="muted">No universities in this filter yet.</p>}

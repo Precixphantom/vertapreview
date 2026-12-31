@@ -49,6 +49,7 @@ export const api = {
   // The saved account: level, department and whether the test is already finished.
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
+    reviewer: user.is_reviewer === true, // may open the cut-off review page
   })),
 
   // Seniors only. Saves the department, which decides which questions come next.
@@ -85,6 +86,15 @@ export const api = {
     matchesDepartment: r.matches_department,
   }), orNull(null)),
 
+  // The cut-off review page. The backend refuses anyone who is not a reviewer.
+  review: {
+    list: (status) => request(`/review/cutoffs?status=${status}`),
+    courses: (universityId) => request(`/review/universities/${universityId}/courses`).then((d) => d.courses),
+    decide: (id, action, courseUniversityId) => request(`/review/cutoffs/${id}/${action}`, {
+      method: 'POST', body: courseUniversityId ? { course_university_id: courseUniversityId } : undefined,
+    }),
+  },
+
   courses: (track) => request('/courses').then((d) => d.courses
     .map((c) => ({ ...c, track: low(c.primary_track) }))
     .filter((c) => !track || c.track === track)),
@@ -102,6 +112,9 @@ export const api = {
         // Only numbers we approved are shown as verified.
         verified: x.cutoff_status === 'approved' && x.aggregate_cutoff !== null,
         score: x.aggregate_cutoff, updated: x.cutoff_updated_at,
+        // JAMB marks. The backend only sends ones we approved.
+        utme: x.utme_cutoff, postUtme: x.post_utme_cutoff, utmeSession: x.utme_session,
+        utmeUpdated: x.utme_updated_at, utmeGeneral: x.utme_is_general,
         courseName: x.localized_course_name, // what this university calls the course
       })),
     };
