@@ -24,12 +24,53 @@ function CrawlerStatus({ runs }) {
   const problems = runs.filter((r) => r.message);
   return (
     <>
-      {late && <Banner>The crawler last ran on {shortDate(last)}. It should run every week, so ask your backend developer to check it on GitHub.</Banner>}
+      {late && <Banner>The crawler last ran on {shortDate(last)}. It should run every week, so check it on GitHub.</Banner>}
       <Card className="pad">
         <b>Crawler</b>
-        <div className="tiny muted">Last ran {shortDate(last)} · {runs.filter((r) => r.ok).length} of {runs.length} schools read</div>
+        <div className="tiny muted">Last ran {shortDate(last)} · {runs.filter((r) => r.ok).length} of {runs.length} pages read</div>
         {problems.map((r) => <div key={r.source} className="tiny review-note"><b>{r.source}:</b> {r.message}</div>)}
       </Card>
+    </>
+  );
+}
+
+// Approves everything a program read from one school's page. It asks first, because students see the marks at once.
+function ApproveAll({ school, marks, onDone }) {
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+  const ids = marks.filter((m) => m.together && !needsCourse(m)).map((m) => m.id);
+
+  const go = async () => {
+    setBusy(true);
+    setNote(null);
+    try {
+      const { approved, left } = await api.review.approveAll(ids);
+      setNote([left ? 'info' : 'ok', `${approved.length} approved.${left ? ` ${left} still need you to check them one by one.` : ''}`]);
+      onDone(approved);
+    } catch (e) {
+      setNote(['error', e.status === 0 ? 'Could not reach the server. Please try again.' : e.message]);
+    }
+    setBusy(false);
+    setSure(false);
+  };
+
+  return (
+    <>
+      {note && <Banner tone={note[0] === 'error' ? 'error' : 'info'}>{note[1]}</Banner>}
+      {ids.length > 1 && (sure
+        ? (
+          <Card className="pad stack">
+            <b>Approve {ids.length} marks for {school}?</b>
+            <p className="tiny muted">Compare at least 10 of them with the school’s page first. Students will see all {ids.length} straight away.</p>
+            <div className="row-gap">
+              <Button variant="ghost" onClick={() => setSure(false)} disabled={busy}>Cancel</Button>
+              <Button onClick={go} loading={busy} loadingText="Approving…">I checked. Approve {ids.length}</Button>
+            </div>
+          </Card>
+        )
+        : <Button variant="ghost" onClick={() => setSure(true)}>Approve all {ids.length} for {school}</Button>)}
+      {marks.some((m) => !m.together) && <p className="tiny muted">Some marks here were typed out by a person, so check those one by one.</p>}
     </>
   );
 }
@@ -101,7 +142,8 @@ export default function Review() {
   if (error) return <ErrorView error={error} retry={retry} />;
 
   const all = (data?.marks ?? []).filter((m) => !gone.includes(m.id));
-  const schools = ['All', ...new Set(all.map((m) => m.university))];
+  // A school stays in the list after its last mark is approved, so the message about it stays too.
+  const schools = ['All', ...new Set((data?.marks ?? []).map((m) => m.university))];
   const mine = all.filter((m) => school === 'All' || m.university === school);
   const waiting = status === 'pending';
   const shown = waiting ? mine.filter((m) => needsCourse(m) === unmatched) : mine;
@@ -120,7 +162,7 @@ export default function Review() {
       {loading ? <LoadingView slow={slow} /> : (
         <>
           {waiting && <CrawlerStatus runs={data.runs} />}
-          {schools.length > 2 && (
+          {schools.length > 1 && (
             <div className="pills" role="group" aria-label="University">
               {schools.map((s) => <button key={s} className={`pill${school === s ? ' on' : ''}`} aria-pressed={school === s} onClick={() => setSchool(s)}>{s}</button>)}
             </div>
@@ -132,6 +174,8 @@ export default function Review() {
             </div>
           )}
           {waiting && unmatched && <p className="tiny muted">The crawler could not tell which Verta course these are. Match the ones Verta has and leave the rest.</p>}
+          {waiting && !unmatched && school !== 'All' && <ApproveAll key={school} school={school} marks={shown} onDone={(ids) => setGone((g) => [...g, ...ids])} />}
+          {waiting && !unmatched && school === 'All' && schools.length > 1 && <p className="tiny muted">Pick one school to approve its marks together.</p>}
           <div className="grid">
             {shown.map((m) => <Mark key={m.id} mark={m} status={status} onDone={(id) => setGone((g) => [...g, id])} />)}
           </div>

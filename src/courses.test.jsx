@@ -41,7 +41,7 @@ test('a course page shows the salary estimate, the local course name and when an
   expect(await screen.findByText('₦2M - ₦30M / year')).toBeTruthy();
   expect(screen.getByText(/rough estimate/)).toBeTruthy();
   expect(screen.getByText('Common and Islamic Law')).toBeTruthy();
-  expect(screen.getAllByText(/^Last updated/).map((e) => e.textContent)).toEqual(['Last updated 26 Nov 2026']); // Lagos time, approved only
+  expect(screen.getAllByText(/Last updated/).map((e) => e.textContent)).toEqual(['2026/2027 · Last updated 26 Nov 2026']); // Lagos time, approved only
   expect(screen.queryByText('LAW')).toBeNull(); // same name, different spelling
 });
 

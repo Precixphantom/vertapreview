@@ -90,6 +90,7 @@ export const api = {
   review: {
     list: (status) => request(`/review/cutoffs?status=${status}`),
     courses: (universityId) => request(`/review/universities/${universityId}/courses`).then((d) => d.courses),
+    approveAll: (ids) => request('/review/approve-all', { method: 'POST', body: { ids } }),
     decide: (id, action, courseUniversityId) => request(`/review/cutoffs/${id}/${action}`, {
       method: 'POST', body: courseUniversityId ? { course_university_id: courseUniversityId } : undefined,
     }),
@@ -115,6 +116,8 @@ export const api = {
         // JAMB marks. The backend only sends ones we approved.
         utme: x.utme_cutoff, postUtme: x.post_utme_cutoff, utmeSession: x.utme_session,
         utmeUpdated: x.utme_updated_at, utmeGeneral: x.utme_is_general,
+        utmeUrl: x.utme_source_url, scoreUrl: x.cutoff_source_url, // the official pages
+        utmeMissing: x.utme_missing, scoreMissing: x.aggregate_missing, // why there is no score
         courseName: x.localized_course_name, // what this university calls the course
       })),
     };

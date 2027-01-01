@@ -5,7 +5,8 @@ import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
 import { SALARY_SOURCE, trackLabel } from '../config/settings.js';
 import { universitySite } from '../config/universitySites.js';
-import { otherName, shortDate } from '../utils/courses.js';
+import { ScoreHelp, UniversityScores } from '../components/Scores.jsx';
+import { otherName } from '../utils/courses.js';
 
 const FILTERS = ['All', 'Federal', 'State', 'Private'];
 const na = (v) => v ?? 'Not available yet';
@@ -54,6 +55,7 @@ export default function CourseDetail() {
       </div>
       <div className="stack">
       <h2>Where you can study it</h2>
+      <ScoreHelp />
       <div className="pills">
         {FILTERS.map((f) => <button key={f} className={`pill${filter === f ? ' on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
       </div>
@@ -63,21 +65,7 @@ export default function CourseDetail() {
             <UniversityName name={u.name} />
             <div className="tiny muted">{u.state} · {u.type}</div>
             {otherName(u.courseName, c.name) && <div className="tiny local-name">Called <b>{u.courseName}</b> here</div>}
-            {u.verified
-              ? (
-                <>
-                  <div className="tiny ok">Verified · {u.score} / 100 · {u.session}</div>
-                  {shortDate(u.updated) && <div className="tiny muted">Last updated {shortDate(u.updated)}</div>}
-                </>
-              )
-              : !u.utme && <div className="tiny muted">Not verified yet</div>}
-            {!!u.utme && (
-              <>
-                <div className="tiny ok">{u.utmeGeneral ? 'Lowest UTME this school accepts' : 'UTME cut-off'} · {u.utme} / 400 · {u.utmeSession}</div>
-                {u.postUtme != null && <div className="tiny ok">Post-UTME cut-off · {u.postUtme} · {u.utmeSession}</div>}
-                {shortDate(u.utmeUpdated) && <div className="tiny muted">Last updated {shortDate(u.utmeUpdated)}</div>}
-              </>
-            )}
+            <UniversityScores uni={u} />
           </Card>
         ))}
         {!unis.length && <p className="muted">No universities in this filter yet.</p>}

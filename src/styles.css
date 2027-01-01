@@ -352,3 +352,10 @@ body, .card, .btn-ghost, .lp-nav { transition: background-color .3s ease, color 
 /* cut-off review page */
 .review-mark { justify-content: space-between; } .review-score { font-size: 24px; font-weight: 800; margin: 6px 0; } .review-note { margin-top: 8px; }
 .review-mark select { width: 100%; height: 48px; border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--bg2); color: var(--text); font: 500 14px Poppins, sans-serif; }
+
+/* the two scores on a university card, and the button that explains them */
+.score-help { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border-radius: 16px; border: 2px solid var(--yellow); background: var(--card); color: var(--text); font: 700 15px Poppins, sans-serif; text-align: left; cursor: pointer; }
+.score-q { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--grad); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; } .score-arrow { margin-left: auto; }
+.score-text { margin-top: 10px; font-size: 14px; line-height: 1.6; } .score-text ol { padding-left: 20px; margin: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+.scores { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; } .score { border-top: 1px solid var(--divider); padding-top: 10px; line-height: 1.6; }
+.score-num { font-size: 13px; white-space: nowrap; } .score-num b { font-size: 20px; color: var(--accent-text); } .score-old { color: var(--plan); font-weight: 600; }
