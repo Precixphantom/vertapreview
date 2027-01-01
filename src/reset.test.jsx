@@ -18,8 +18,8 @@ test('a student asks for a reset link from Log in, with the email they already t
   show('/login');
   await user.type(screen.getByLabelText('Email'), 'ada@example.com');
   await user.click(screen.getByRole('link', { name: 'Forgot your password?' }));
-  await user.click(screen.getByRole('button', { name: 'Send me a link' }));
-  await screen.findByRole('heading', { name: 'Check your email' });
+  await user.click(screen.getByRole('button', { name: 'Reset password' }));
+  await screen.findByRole('heading', { name: 'Check your email, and your spam folder too.' });
   expect(backend.calls.find((c) => c.path === '/auth/forgot').body).toEqual({ email: 'ada@example.com' });
 });
 
@@ -27,7 +27,7 @@ test('if links cannot be sent, the student is told to email us', async () => {
   startFakeBackend({ forgot: [503, { code: 'RESET_NOT_READY', message: 'Not ready' }] });
   show('/forgot-password');
   await user.type(screen.getByLabelText('Email'), 'ada@example.com');
-  await user.click(screen.getByRole('button', { name: 'Send me a link' }));
+  await user.click(screen.getByRole('button', { name: 'Reset password' }));
   await screen.findByText(/Please email us instead/);
 });
 

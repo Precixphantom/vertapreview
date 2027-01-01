@@ -39,9 +39,8 @@ export default function ForgotPassword() {
       <BackBar title="Log in" to="/login" />
       {sentTo ? (
         <div className="stack" role="status">
-          <h1 className="title">Check your email</h1>
+          <h1 className="title">Check your email, and your spam folder too.</h1>
           <p>If <b>{sentTo}</b> has a Verta account, a link is on its way. It works once, for 1 hour.</p>
-          <p className="muted">Can’t see it? Look in your spam folder.</p>
         </div>
       ) : (
         <form className="stack" onSubmit={submit}>
@@ -49,7 +48,7 @@ export default function ForgotPassword() {
           <p className="muted">Type the email you signed up with. We’ll send you a link to choose a new password.</p>
           {error && <Banner>{problem(error)}</Banner>}
           <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-          <Button type="submit" loading={busy} loadingText="Sending…">Send me a link</Button>
+          <Button type="submit" loading={busy} loadingText="Sending…">Reset password</Button>
           <WakingNote show={slow} />
         </form>
       )}
