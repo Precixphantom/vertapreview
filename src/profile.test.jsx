@@ -120,18 +120,18 @@ test('the moon button is on every kind of page, and keeps test answers', async (
   expect(screen.getByText('Question 2 of 6')).toBeTruthy();
   expect(screen.getByLabelText('Rating 2').getAttribute('aria-pressed')).toBe('true');
   await user.click(screen.getByRole('button', { name: 'Switch to dark' }));
-  for (const path of ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/courses/2', '/assessment/intro', '/home', '/result', '/profile', '/settings', '/review', '/nope']) {
+  for (const path of ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/privacy', '/parent', '/courses', '/courses/2', '/assessment/intro', '/home', '/result', '/profile', '/settings', '/review', '/team', '/nope']) {
     cleanup();
     show(path);
     expect(screen.getAllByRole('button', { name: 'Switch to light' })).toHaveLength(1);
   }
 });
 
-test.each(['/forgot-password', '/terms', '/settings'])('the help email on %s opens the mail app and can be copied', async (path) => {
+test.each(['/forgot-password', '/parent', '/settings'])('the help email on %s opens the mail app and can be copied', async (path) => {
   startFakeBackend();
   await openAs('JSS', path);
-  const email = 'afolabiprecious099@gmail.com';
-  expect(screen.getByRole('link', { name: email }).getAttribute('href')).toBe(`mailto:${email}`);
+  const email = 'vertavee@gmail.com';
+  expect((await screen.findByRole('link', { name: email })).getAttribute('href')).toBe(`mailto:${email}`);
   await user.click(screen.getByRole('button', { name: 'Copy the help email' }));
   expect(await screen.findByText('Copied')).toBeTruthy();
   expect(await navigator.clipboard.readText()).toBe(email);

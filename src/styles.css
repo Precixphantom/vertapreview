@@ -66,8 +66,13 @@ ul, ol { margin: 0; padding: 0; }
 
 /* ---------- Forms ---------- */
 .field label, .choice legend { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
-.field input { width: 100%; height: 50px; border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg2); color: var(--text); font: 500 14px Poppins, sans-serif; }
+.field input, .field select { width: 100%; height: 50px; border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg2); color: var(--text); font: 500 14px Poppins, sans-serif; }
 .field input.has-error { border-color: var(--pink); }
+.dob { display: grid; grid-template-columns: 1fr 1.7fr 1.2fr; gap: 10px; } .dob .field label { color: var(--muted); }
+.code-box { border: 2px dashed var(--green); border-radius: 16px; padding: 18px 10px; text-align: center; font-weight: 800; font-size: 28px; letter-spacing: 3px; user-select: all; }
+.code-list { max-height: 260px; overflow: auto; font: 700 14px/1.9 ui-monospace, monospace; white-space: pre; user-select: all; }
+.reading h2 { margin-top: 8px; } .reading p, .reading li { font-size: 15px; line-height: 1.6; } .reading .help-email { word-break: break-word; }
+.danger { color: var(--err); font: 600 14px Poppins, sans-serif; cursor: pointer; }
 .field-error { color: var(--err); font-size: 12px; margin-top: 6px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .choice-row { display: flex; gap: 10px; }

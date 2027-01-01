@@ -12,12 +12,20 @@ let backend;
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); user = userEvent.setup(); backend = startFakeBackend(); });
 afterEach(cleanup);
 
+async function born(year) {
+  await user.type(screen.getByLabelText('Day'), '9');
+  await user.selectOptions(screen.getByLabelText('Month'), 'April');
+  await user.type(screen.getByLabelText('Year'), year);
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+}
+
 async function signUp(level) {
   render(
     <MemoryRouter initialEntries={['/signup']}>
       <AuthProvider><App /></AuthProvider>
     </MemoryRouter>
   );
+  await born('2000'); // an adult, so no code is needed
   await user.type(screen.getByLabelText('Full name'), 'Ada Okafor');
   await user.type(screen.getByLabelText('Email'), 'ada@example.com');
   await user.type(screen.getByLabelText('Password'), 'password123');

@@ -45,6 +45,7 @@ export default function LogIn() {
       <h1 className="title">Log in</h1>
       {location.state?.sessionEnded && <Banner tone="info">You’ve been logged out. Log in again to pick up where you left off.</Banner>}
       {location.state?.passwordChanged && <Banner tone="info">Your password is changed. Log in with the new one.</Banner>}
+      {location.state?.accountDeleted && <Banner tone="info">Your account is deleted, with everything we saved about you.</Banner>}
       {error && <Banner>{problem(error)}</Banner>}
       <form className="stack" onSubmit={submit}>
         <Field label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" required />

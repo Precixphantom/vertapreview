@@ -1,5 +1,6 @@
 // Talks to the real Verta backend and reshapes its answers into what the screens expect.
 import { ApiError } from './errors.js';
+import { PRIVACY_VERSION } from '../config/settings.js';
 
 const BASE = (import.meta.env.VITE_API_URL || 'https://verta-backend-96yg.onrender.com') + '/api';
 const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
@@ -49,7 +50,8 @@ export const api = {
   // The free server sleeps when nobody uses it. Calling it early wakes it while the student is still reading.
   wake: () => { fetch(BASE.replace(/\/api$/, '/')).catch(() => {}); },
 
-  signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
+  signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true,
+    date_of_birth: b.born, privacy_version: PRIVACY_VERSION, consent_code: b.code } }).then(session),
   login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
 
   // A forgotten password. The first emails a link, the second saves the new password using that link.
@@ -60,10 +62,32 @@ export const api = {
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
     reviewer: user.is_reviewer === true, // may open the cut-off review page
+    team: user.is_team === true, // may open the parent permission page
   })),
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
   // Every older login ends. The answer has the new token that keeps this phone logged in.
   changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
+
+  // Deletes everything saved about this student, for good.
+  deleteAccount: (password) => request('/auth/delete', { method: 'POST', body: { password } }),
+
+  // A parent or guardian agreeing. The student uses ask and check, and the parent's private link uses open and answer.
+  consent: {
+    ask: (firstName, parentEmail) => request('/consent/ask', { method: 'POST', body: { first_name: firstName, parent_email: parentEmail } }),
+    check: (code) => request('/consent/check', { method: 'POST', body: { code } }),
+    open: (token) => request('/consent/open', { method: 'POST', body: { token } }),
+    refuse: (token) => request('/consent/answer', { method: 'POST', body: { token, agree: false } }),
+    agree: (token, b) => request('/consent/answer', { method: 'POST', body: {
+      token, agree: true, parent_name: b.name, relationship: b.relationship, is_adult_guardian: b.adult, accept_privacy: b.privacy, privacy_version: PRIVACY_VERSION } }),
+  },
+
+  // The parent permission page. The backend refuses anyone who is not on the team.
+  team: {
+    list: (q) => request(`/team/consents?q=${encodeURIComponent(q)}`),
+    makeCodes: (school, count) => request('/team/codes', { method: 'POST', body: { school, count, forms_signed: true } }),
+    cancelCodes: (school) => request('/team/codes/cancel', { method: 'POST', body: { school } }),
+    withdraw: (id) => request(`/team/consents/${id}`, { method: 'DELETE' }),
+  },
 
   // Seniors only. Saves the department, which decides which questions come next.
   setDepartment: (department) => request('/aptitude/department', { method: 'POST', body: { department: cap(department) } }),

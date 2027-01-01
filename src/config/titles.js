@@ -7,7 +7,10 @@ const TITLES = {
   '/login': 'Log in',
   '/forgot-password': 'Forgot password',
   '/reset-password': 'New password',
-  '/terms': 'Terms and Privacy',
+  '/parent': 'Parent or guardian',
+  '/terms': 'Terms',
+  '/privacy': 'Privacy',
+  '/courses': 'Courses',
   '/courses/:id': 'Course',
   '/assessment/intro': 'Before you start',
   '/assessment': 'Your test',
@@ -17,6 +20,7 @@ const TITLES = {
   '/profile': 'Profile',
   '/settings': 'Settings',
   '/review': 'Check cut-off marks',
+  '/team': 'Parent permission',
 };
 
 export const setTitle = (name) => { document.title = name ? `${name} | Verta` : 'Verta'; };

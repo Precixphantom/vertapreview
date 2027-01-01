@@ -67,5 +67,5 @@ test('each interest circle opens its courses for a visitor', async () => {
     for (const c of field.courses) expect(panel().getByRole('link', { name: new RegExp(c.name) }).getAttribute('href')).toBe(`/courses/${c.id}`);
   }
   await user.click(screen.getByRole('link', { name: /Take the free test/ }));
-  expect(screen.getByRole('button', { name: 'Create account' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'When were you born?' })).toBeTruthy(); // the first step of sign up
 });

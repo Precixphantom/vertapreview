@@ -91,8 +91,9 @@ test('a finished student who opens the questions sees their result', async () =>
 
 test('the Terms open in a new tab, and no longer mention Olu', () => {
   startFakeBackend();
-  show('/signup');
-  for (const name of ['Terms', 'Privacy']) expect(screen.getByRole('link', { name }).getAttribute('target')).toBe('_blank');
+  sessionStorage.setItem('verta_born', '2000-04-09'); // past the date of birth step
+  show({ pathname: '/signup', state: { step: 'details' } });
+  for (const name of ['Terms', 'Privacy page']) expect(screen.getByRole('link', { name }).getAttribute('target')).toBe('_blank');
   cleanup();
   show('/terms');
   expect(screen.queryByText(/Olu/)).toBeNull();

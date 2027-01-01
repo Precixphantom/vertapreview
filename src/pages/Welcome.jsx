@@ -142,7 +142,7 @@ export default function Welcome() {
       <footer className="lp-foot">
         <Logo />
         <span><a href="#how">Diagnostic</a> · <a href="#interests">Courses</a></span>
-        <span>© Verta · <Link to="/terms">Terms and Privacy</Link></span>
+        <span>© Verta · <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span>
       </footer>
     </div>
   );

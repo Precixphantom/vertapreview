@@ -10,6 +10,10 @@ import LogIn from './pages/LogIn.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import Terms from './pages/Terms.jsx';
+import Privacy from './pages/Privacy.jsx';
+import Parent from './pages/Parent.jsx';
+import Courses from './pages/Courses.jsx';
+import Team from './pages/Team.jsx';
 import Intro from './pages/Intro.jsx';
 import Assessment from './pages/Assessment.jsx';
 import CloseCall from './pages/CloseCall.jsx';
@@ -41,8 +45,11 @@ export default function App() {
         <Route path="/login" element={<LogIn />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/parent" element={<Parent />} /> {/* the private link a parent gets by email */}
         <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         {/* Course pages are open to everyone */}
+        <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:id" element={<main className="page"><CourseDetail /></main>} />
 
         <Route path="/assessment/intro" element={<RequireAuth><Intro /></RequireAuth>} />
@@ -59,6 +66,7 @@ export default function App() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/account" element={<Navigate to="/profile" replace />} /> {/* the old address */}
         <Route path="/review" element={<Review />} />
+        <Route path="/team" element={<Team />} />
       </Route>
     </Routes>
   );

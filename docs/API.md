@@ -12,9 +12,10 @@ Written 23 December 2026 from the backend code. **The values in these examples a
 - Errors arrive as `{ "message": "..." }` or `{ "error": "..." }`. Read both.
 
 ## Sign up: POST /api/auth/signup
-Send (all required, level is `JSS` or `SSS`):
+Send (level is `JSS` or `SSS`, and only students under 18 send `consent_code`):
 ```json
-{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS", "accept_terms": true }
+{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS", "accept_terms": true,
+  "date_of_birth": "2011-04-09", "privacy_version": "2027-01-01", "consent_code": "ABCD-2345" }
 ```
 Get (201):
 ```json
@@ -25,6 +26,10 @@ Get (201):
 }
 ```
 Password needs at least 8 characters and `accept_terms` must be `true`. Errors: 400 bad input, 409 email already used.
+Under 18 without a code gives 403 `NEEDS_CONSENT`. A wrong or used code gives 400 `BAD_CODE`.
+
+## Parent permission, school codes and deleting an account
+See `docs/PARENT_CONSENT.md` in the backend.
 
 ## Log in: POST /api/auth/login
 Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign up, with `"message": "Login successful"`. Wrong details give 401. After 10 failed tries in 15 minutes you get 429.
