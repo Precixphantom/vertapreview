@@ -54,7 +54,7 @@ export default function Welcome() {
         <div className="lp-actions">
           <ThemeToggle />
           {user ? (
-            <Link to="/account" aria-label="Your profile and settings"><Avatar user={user} size={42} /></Link>
+            <Link to="/profile" aria-label="Your profile"><Avatar user={user} size={42} /></Link>
           ) : (
             <>
               <Link className="btn btn-ghost btn-sm" to="/login">Sign in</Link>

@@ -53,8 +53,6 @@ export const api = {
   // The saved account: level, department and whether the test is already finished.
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
-    // Juniors only. Empty when nothing stood out, because then Verta suggests nothing.
-    suggested: allZero([user.science_score, user.commercial_score, user.arts_score]) ? undefined : low(user.recommended_track),
     reviewer: user.is_reviewer === true, // may open the cut-off review page
   })),
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),

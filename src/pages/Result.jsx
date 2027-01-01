@@ -1,7 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { Button, Card, ErrorView, LoadingView, ProgressBar, StateView } from '../components/ui.jsx';
+import Departments from '../components/Departments.jsx';
 import GroupResult from './GroupResult.jsx';
 import { TRACKS, trackLabel } from '../config/settings.js';
 
@@ -22,9 +23,7 @@ export default function Result() {
       <div className="stack">
         <h1 className="title">Nothing stood out yet, and that’s okay.</h1>
         <p className="muted">You’re still finding out what you enjoy. Look through the three departments and see what makes you curious.</p>
-        {TRACKS.map((t) => (
-          <Link key={t.key} className="row-card" to="/home" state={{ track: t.key }}><span><b>{t.label}</b><small>{t.blurb}</small></span></Link>
-        ))}
+        <Departments />
         <p className="tiny muted">Saved to your account.</p>
       </div>
     );
