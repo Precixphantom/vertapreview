@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
@@ -13,7 +13,8 @@ export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data: result, loading, error, retry, slow } = useFetch(api.result);
-  const [picked, setPicked] = useState(null);
+  const { state } = useLocation(); // the result page can ask for one department
+  const [picked, setPicked] = useState(state?.track ?? null);
 
   if (loading) return <LoadingView slow={slow} />;
   if (error) return <ErrorView error={error} retry={retry} />;
