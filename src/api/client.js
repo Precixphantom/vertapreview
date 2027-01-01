@@ -19,7 +19,10 @@ async function request(path, { method = 'GET', body } = {}) {
     throw new ApiError('Could not reach the server', 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) onSessionEnded();
+  // 401 means this login has ended, except on Log in, where it means a wrong password.
+  // A page can have several requests running, so only the first 401 for a login counts.
+  const stillCurrent = token && sessionStorage.getItem('verta_token') === token;
+  if (res.status === 401 && stillCurrent && path !== '/auth/login') onSessionEnded();
   if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code, low(data.department));
   return data;
 }
@@ -32,14 +35,13 @@ const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; thr
 // Before the test is taken the scores are null, and that is not the same as 0.
 const allZero = (scores) => scores.length > 0 && scores.every((s) => s !== null && s !== undefined && Number(s) === 0);
 
-// Sends the ratings. If tracks are close, keep them so the student's choice can be sent with them.
-async function rate(body) {
+// Sends every rating, { questionId: 1 to 5 }. If tracks are close, nothing is saved yet: send the
+// same answers again with the track the student chose.
+async function submit(answers, track) {
+  const body = { ratings: Object.entries(answers).map(([id, rating]) => ({ item_id: Number(id), rating })) };
+  if (track) body.chosen_track = cap(track);
   const data = await request('/aptitude/submit-ratings', { method: 'POST', body });
-  if (!data.tie) { // saved for good, so the answers kept on this device can go
-    ['verta_pending', 'verta_answers'].forEach((k) => sessionStorage.removeItem(k));
-    return { status: 'done' };
-  }
-  sessionStorage.setItem('verta_pending', JSON.stringify(body));
+  if (!data.tie) return { status: 'done' };
   return { status: 'close_call', options: data.tied_tracks.map(low), nothingStoodOut: allZero(Object.values(data.scores)) };
 }
 
@@ -50,12 +52,17 @@ export const api = {
   signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
   login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
 
+  // A forgotten password. The first emails a link, the second saves the new password using that link.
+  forgotPassword: (email) => request('/auth/forgot', { method: 'POST', body: { email } }),
+  resetPassword: (token, next) => request('/auth/reset', { method: 'POST', body: { token, new_password: next } }),
+
   // The saved account: level, department and whether the test is already finished.
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
     reviewer: user.is_reviewer === true, // may open the cut-off review page
   })),
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
+  // Every older login ends. The answer has the new token that keeps this phone logged in.
   changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
 
   // Seniors only. Saves the department, which decides which questions come next.
@@ -72,10 +79,7 @@ export const api = {
     }
     return { sections: [{ name: 'What you enjoy', questions }] };
   },
-  submit: ({ answers }) => rate({
-    ratings: answers.map((a) => ({ item_id: a.questionId, rating: a.rating })),
-  }),
-  choose: (track) => rate({ ...JSON.parse(sessionStorage.getItem('verta_pending')), chosen_track: cap(track) }),
+  submit,
 
   // Two kinds of result. "groups" is the new senior test: course groups already in order.
   // "tracks" is for juniors.

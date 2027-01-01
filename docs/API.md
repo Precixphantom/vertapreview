@@ -46,8 +46,13 @@ Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign u
 Send `{ "full_name": "Ada Okafor" }`. Get (200) `{ "user": { "id": 1, "full_name": "Ada Okafor" } }`. 400 if it is empty or over 150 characters.
 
 ## Change password: POST /api/auth/password (login needed)
-Send `{ "current_password": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed" }`.
+Send `{ "current_password": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed", "token": "fake-token" }`.
+Save the new token. Every older login for this account, including the one you sent, now gets 401.
 A wrong current password gives 400 with `"code": "WRONG_PASSWORD"`, not 401, because 401 means the login itself ended. After 10 failed tries in 15 minutes you get 429.
+
+## Forgot password: POST /api/auth/forgot, then POST /api/auth/reset
+First send `{ "email": "ada@example.com" }`. Get (200) the same answer whether or not the email has an account. 503 with `"code": "RESET_NOT_READY"` means the email settings are missing on Render. At most 3 an hour for one email, then 429.
+The email links to `/reset-password#<token>`. Send `{ "token": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed" }`, and every older login ends. 400 with `"code": "LINK_ENDED"` means the link was used or is over 1 hour old.
 
 ## Department: POST /api/aptitude/department (login needed, seniors only)
 Send `{ "department": "Arts" }` before asking for the questions. It can be changed until the test is finished.

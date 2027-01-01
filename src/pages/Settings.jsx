@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 
 export default function Settings() {
-  const { user, signOut, updateUser } = useAuth();
+  const { user, signIn, signOut, updateUser } = useAuth();
   const navigate = useNavigate();
   const { data: me } = useFetch(api.me); // only used to know if this is a reviewer
   const [editing, setEditing] = useState(null); // 'name', 'password' or null
@@ -30,7 +30,8 @@ export default function Settings() {
         </Card>
       ) : <button type="button" className="row-card" onClick={() => open('name')}>Change name</button>}
       {editing === 'password' ? (
-        <Card className="pad"><PasswordForm onCancel={close} onSaved={() => done('Your password is changed.')} /></Card>
+        <Card className="pad"><PasswordForm onCancel={close}
+          onSaved={({ token }) => { signIn(token, user); done('Your password is changed. Any other phones are now logged out.'); }} /></Card>
       ) : <button type="button" className="row-card" onClick={() => open('password')}>Change password</button>}
 
       <section className="stack" aria-labelledby="s-account">

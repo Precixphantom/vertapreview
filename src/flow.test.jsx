@@ -9,7 +9,7 @@ import { startFakeBackend } from './test/fakeBackend.js';
 
 let user;
 let backend;
-beforeEach(() => { sessionStorage.clear(); user = userEvent.setup(); backend = startFakeBackend(); });
+beforeEach(() => { sessionStorage.clear(); localStorage.clear(); user = userEvent.setup(); backend = startFakeBackend(); });
 afterEach(cleanup);
 
 async function signUp(level) {
@@ -96,7 +96,7 @@ test('leaving the close call screen keeps a junior’s answers', async () => {
   await user.click(await screen.findByRole('button', { name: /Science/ }));
   await user.click(screen.getByRole('button', { name: 'Confirm my choice' }));
   await screen.findByText('Your best fit');
-  expect(sessionStorage.getItem('verta_answers')).toBeNull();
+  expect(localStorage.getItem('verta_test_1')).toBeNull();
 });
 
 test.each([[401, /Check your email and password/], [429, /wait 15 minutes/], [500, /on our side/]])('log in explains a %i honestly', async (login, words) => {

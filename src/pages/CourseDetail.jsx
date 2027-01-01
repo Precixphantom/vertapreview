@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
 import { SALARY_SOURCE, trackLabel } from '../config/settings.js';
+import { setTitle } from '../config/titles.js';
 import { universitySite } from '../config/universitySites.js';
 import { ScoreHelp, UniversityScores } from '../components/Scores.jsx';
 import { otherName } from '../utils/courses.js';
@@ -27,6 +28,7 @@ export default function CourseDetail() {
   const navigate = useNavigate();
   const { data: c, loading, error, retry, slow } = useFetch(() => api.course(id), [id]);
   const [filter, setFilter] = useState('All');
+  useEffect(() => { if (c) setTitle(c.name); }, [c]);
 
   if (loading) return <LoadingView slow={slow} />;
   if (error?.status === 404) return <StateView icon="search" title="We can’t find that course" text="The link may be old. Let’s get you back." actionLabel="Back to Home" onAction={() => navigate('/home')} />;

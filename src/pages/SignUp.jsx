@@ -77,7 +77,8 @@ export default function SignUp() {
         </fieldset>
         <label className="tick">
           <input type="checkbox" checked={form.agree} onChange={set('agree')} />
-          <span>I agree to the <Link to="/terms">Terms</Link> and <Link to="/terms">Privacy</Link>.</span>
+          {/* A new tab, so nothing typed here is lost */}
+          <span>I agree to the <Link to="/terms" target="_blank">Terms</Link> and <Link to="/terms" target="_blank">Privacy</Link>.</span>
         </label>
         {errors.agree && <div className="field-error" role="alert">{errors.agree}</div>}
         <Button type="submit" loading={busy} loadingText="Creating your account…">Create account</Button>

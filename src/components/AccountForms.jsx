@@ -68,7 +68,7 @@ export function PasswordForm({ onSaved, onCancel }) {
     setProblems(p);
     return !p.current && !p.next;
   };
-  const save = async () => { await api.changePassword(current, next); onSaved(); };
+  const save = async () => onSaved(await api.changePassword(current, next));
   return (
     <EditForm label="Change password" check={check} save={save} onCancel={onCancel}>
       <Field label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} error={problems.current} autoComplete="current-password" autoFocus />

@@ -10,7 +10,7 @@ const GROUPS = ['Law and society', 'Languages', 'Media', 'History'].map((name, i
 }));
 const items = (from, n) => Array.from({ length: n }, (_, i) => ({ id: from + i, item_text: `Activity ${from + i}` }));
 
-export function startFakeBackend({ login = 401, tie = false, nothing = false } = {}) {
+export function startFakeBackend({ login = 401, tie = false, nothing = false, forgot = [200, {}] } = {}) {
   const account = { level: null, department: null, assessment_locked: false };
   const calls = []; // every request, so a test can check what was sent
   let result = null;
@@ -20,10 +20,12 @@ export function startFakeBackend({ login = 401, tie = false, nothing = false } =
       account.level = body.level;
       return [201, { token: 'test-token', user: { id: 1, full_name: body.full_name, email: body.email, level: body.level } }];
     }
-    if (path === '/auth/login') return [login, { message: 'From the server' }];
+    if (path === '/auth/login') return [login, { message: 'From the server', token: 'test-token', user: { id: 1, full_name: 'Ada Okafor', level: 'JSS' } }];
+    if (path === '/auth/forgot') return forgot;
+    if (path === '/auth/reset') return body.token === 'good' ? [200, { message: 'Password changed' }] : [400, { code: 'LINK_ENDED', message: 'Ended' }];
     if (path === '/auth/me' && method === 'PATCH') return [200, { user: { id: 1, full_name: body.full_name } }];
     if (path === '/auth/password') {
-      return body.current_password === 'password123' ? [200, { message: 'Password changed' }]
+      return body.current_password === 'password123' ? [200, { message: 'Password changed', token: 'new-token' }]
         : [400, { code: 'WRONG_PASSWORD', message: 'Your current password is not right' }];
     }
     if (path === '/auth/me') return [200, { user: account }];
