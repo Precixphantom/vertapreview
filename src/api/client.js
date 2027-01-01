@@ -118,7 +118,8 @@ export const api = {
     ]);
     return {
       name: c.name, track: low(c.primary_track), description: c.description,
-      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements, salary: c.salary_range,
+      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements,
+      salary: c.salary_range, salarySource: c.salary_source,
       universities: u.universities.map((x) => ({
         name: x.name, state: x.state, type: x.type, session: x.cutoff_session,
         // Only numbers we approved are shown as verified.

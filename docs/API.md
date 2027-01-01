@@ -117,14 +117,17 @@ Same as the final result, without `tie`. The `groups` test has a `groups` list i
   "name": "Medicine & Surgery",
   "description": "Sample description",
   "jamb_combination": "English, Biology, Chemistry, Physics",
-  "salary_range": "Sample Naira range",
-  "usd_salary_range": "Sample dollar range",
+  "salary_range": null,
+  "usd_salary_range": null,
+  "salary_source": null,
   "olevel_requirements": "Sample requirements",
   "career_paths": "Medical Doctor, Surgeon",
   "industry_verticals": "Healthcare, Research",
   "primary_track": "Science"
 }
 ```
+
+The three salary fields are `null` until `SALARY_SOURCE` is set in Render (see `src/config/salary.js` in the backend).
 
 ## Universities for a course: GET /api/courses/1/universities
 Optional filter: `?type=Federal`, `State` or `Private`.
